@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Pricing SaaS - Precificação Profissional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #1a237e;
+            --primary-dark: #0d1642;
+            --primary-light: #3949ab;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --gray-light: #f5f5f5;
+            --gray: #666;
+            --white: #fff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Tema Escuro */
+        .dark-theme {
+            --primary: #bb86fc;
+            --primary-dark: #3700b3;
+            --primary-light: #03dac6;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #cf6679;
+            --gray-light: #1e1e1e;
+            --gray: #b0b0b0;
+            --white: #121212;
+            --text: #ffffff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        body {
+            background: var(--gray-light);
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        .dark-theme body {
+            background: #121212;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Menu Lateral - Desktop */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 24px 0;
+            box-shadow: var(--shadow);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar.closed {
+            transform: translateX(-100%);
+        }
+
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1100;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1100;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo {
+            padding: 0 24px 24px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 24px;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            font-size: 12px;
+            opacity: 0.8;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .menu-item {
+            padding: 15px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            margin-bottom: 4px;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .menu-item.active {
+            background: rgba(255,255,255,0.15);
+            border-left: 4px solid #ffd700;
+        }
+
+        .menu-item i {
+            width: 24px;
+            font-size: 20px;
+        }
+
+        /* Conteúdo Principal */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 32px;
+            overflow-y: auto;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            background: var(--white);
+            padding: 20px 32px;
+            border-radius: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .content-header h2 {
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            box-shadow: 0 4px 8px rgba(26,35,126,0.2);
+        }
+
+        /* Cards Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .metric-card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            transition: all 0.3s;
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .metric-title {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            color: var(--primary);
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .metric-trend {
+            color: var(--success);
+            font-size: 12px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Conteúdo dos Módulos */
+        .module {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.02);
+            border: 1px solid rgba(0,0,0,0.02);
+            display: none;
+        }
+
+        .module.active-module {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .module-title {
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--gray-light);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--gray);
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: var(--white);
+            color: var(--text);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(26,35,126,0.1);
+        }
+
+        .form-group input[readonly] {
+            background: var(--gray-light);
+            border-color: var(--gray-light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .form-group.error input {
+            border-color: var(--danger);
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .form-group.error .error-message {
+            display: block;
+        }
+
+        /* Tabelas */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 24px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--gray-light);
+            background: var(--white);
+        }
+
+        .data-table tr:hover td {
+            background: rgba(26,35,126,0.02);
+        }
+
+        .data-table input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--white);
+            color: var(--text);
+        }
+
+        /* Botões */
+        .btn-add {
+            background: linear-gradient(135deg, var(--success), #45a049);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 24px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(76,175,80,0.3);
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-add:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(76,175,80,0.4);
+        }
+
+        .btn-add:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 24px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(26,35,126,0.3);
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-save:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(26,35,126,0.4);
+        }
+
+        .btn-save:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-save.small {
+            width: auto;
+            padding: 10px 20px;
+            margin-top: 0;
+            margin-left: 16px;
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, var(--warning), #f57c00);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 16px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(255,152,0,0.3);
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(255,152,0,0.4);
+        }
+
+        .btn-example {
+            background: linear-gradient(135deg, #9c27b0, #7b1fa2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 16px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(156,39,176,0.3);
+            transition: all 0.3s;
+        }
+
+        .btn-example:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(156,39,176,0.4);
+        }
+
+        .btn-refresh {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 16px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(33,150,243,0.3);
+            transition: all 0.3s;
+        }
+
+        .btn-refresh:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(33,150,243,0.4);
+        }
+
+        .header-with-button {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--gray-light);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-with-button h3 {
+            color: var(--primary);
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Simulador */
+        .simulator-container {
+            background: linear-gradient(135deg, #f8faff, #f0f3fe);
+            padding: 32px;
+            border-radius: 24px;
+            margin-top: 32px;
+        }
+
+        .dark-theme .simulator-container {
+            background: linear-gradient(135deg, #2d2d2d, #1a1a1a);
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 24px;
+            margin-top: 32px;
+            box-shadow: 0 20px 40px rgba(26,35,126,0.3);
+        }
+
+        .price-value {
+            font-size: 56px;
+            font-weight: bold;
+            margin: 16px 0;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        /* Gráficos Simulados */
+        .chart-container {
+            background: var(--white);
+            padding: 32px;
+            border-radius: 24px;
+            margin-top: 32px;
+            border: 1px solid var(--gray-light);
+        }
+
+        .progress-bar {
+            height: 30px;
+            background: var(--gray-light);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 16px 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 15px;
+            transition: width 0.3s ease;
+            box-shadow: 0 2px 8px rgba(26,35,126,0.3);
+        }
+
+        .alert {
+            background: #fff3e0;
+            color: #e65100;
+            padding: 20px;
+            border-radius: 16px;
+            border-left: 4px solid var(--warning);
+            margin: 24px 0;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: pulse 2s infinite;
+        }
+
+        .dark-theme .alert {
+            background: #4a3a2a;
+            color: #ffb74d;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.9; }
+            100% { opacity: 1; }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-success {
+            background: var(--success);
+            box-shadow: 0 0 0 3px rgba(76,175,80,0.2);
+        }
+
+        .status-warning {
+            background: var(--warning);
+            box-shadow: 0 0 0 3px rgba(255,152,0,0.2);
+        }
+
+        .status-error {
+            background: var(--danger);
+            box-shadow: 0 0 0 3px rgba(244,67,54,0.2);
+        }
+
+        .badge {
+            background: #e8eaf6;
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .warning-message {
+            background: #fff3e0;
+            color: #e65100;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .error-message-box {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .data-hora-badge {
+            background: #e8eaf6;
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: flex;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 80px 16px 16px 16px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+                padding: 16px;
+            }
+
+            .content-header h2 {
+                font-size: 24px;
+            }
+
+            .header-with-button {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-with-button h3 {
+                font-size: 20px;
+            }
+
+            .button-group {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .btn-save.small {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .btn-example, .btn-refresh {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .data-table {
+                font-size: 12px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 8px;
+            }
+
+            .data-table input {
+                font-size: 12px;
+                padding: 4px 8px;
+            }
+
+            .price-value {
+                font-size: 36px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .module {
+                padding: 16px;
+            }
+
+            .simulator-container,
+            .result-card,
+            .chart-container {
+                padding: 16px;
+            }
+
+            .result-card div[style*="grid-template-columns: repeat(3, 1fr)"] {
+                grid-template-columns: 1fr !important;
+                gap: 12px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .price-value {
+                font-size: 28px;
+            }
+
+            .metric-value {
+                font-size: 24px;
+            }
+
+            .module-title {
+                font-size: 20px;
+            }
+
+            .btn-add,
+            .btn-save,
+            .btn-export {
+                padding: 12px 20px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Menu Toggle (Mobile) -->
+    <button class="menu-toggle" onclick="toggleMenu()" id="menuToggle">☰</button>
+    
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" onclick="toggleTema()" id="themeToggle">🌓</button>
+
+    <div class="app-container">
+        <!-- Menu Lateral -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo">
+                <h1>Pricing<span style="font-size: 14px; display: block; opacity: 0.8;">SaaS</span></h1>
+                <span>Plataforma Profissional</span>
+            </div>
+            
+            <div class="menu-item active" onclick="showModule('premissas', this)">
+                <i>⚙️</i>
+                <span>Premissas e Configurações</span>
+                <span class="badge" style="margin-left: auto;">1</span>
+            </div>
+            <div class="menu-item" onclick="showModule('custos-fixos', this)">
+                <i>🏢</i>
+                <span>Custos Fixos</span>
+                <span class="badge" style="margin-left: auto;">2</span>
+            </div>
+            <div class="menu-item" onclick="showModule('mao-obra', this)">
+                <i>👥</i>
+                <span>Mão de Obra</span>
+                <span class="badge" style="margin-left: auto;">3</span>
+            </div>
+            <div class="menu-item" onclick="showModule('simulador', this)">
+                <i>📊</i>
+                <span>Simulador</span>
+                <span class="badge" style="margin-left: auto;">4</span>
+            </div>
+            <div class="menu-item" onclick="showModule('dashboard', this)">
+                <i>📈</i>
+                <span>Dashboard</span>
+                <span class="badge" style="margin-left: auto;">5</span>
+            </div>
+
+            <div style="position: absolute; bottom: 24px; left: 24px; right: 24px;">
+                <div style="background: rgba(255,255,255,0.1); padding: 16px; border-radius: 16px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                        <span class="status-indicator status-success" id="statusIndicator"></span>
+                        <span style="font-size: 12px;" id="statusText">Google Sheets Online</span>
+                    </div>
+                    <div style="font-size: 11px; opacity: 0.6;">Última sincronização: <span id="lastSync">Agora mesmo</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <div class="main-content" id="mainContent">
+            <div class="content-header">
+                <h2 id="moduleTitle">Premissas e Configurações</h2>
+                <div class="user-profile">
+                    <span style="color: var(--primary); font-weight: 600;">João Silva</span>
+                    <div class="avatar">JS</div>
+                </div>
+            </div>
+
+            <!-- Módulo 1: Premissas e Configurações -->
+            <div id="module-premissas" class="module active-module">
+                <div class="data-hora-badge">
+                    <span>📅</span> <span id="dataHoraAtual1"></span>
+                </div>
+                <div class="header-with-button">
+                    <h3>
+                        <span>⚙️</span> Configurações Globais
+                    </h3>
+                    <div class="button-group">
+                        <button class="btn-save small" onclick="salvarConfiguracoes()">
+                            <span>💾</span> Salvar
+                        </button>
+                        <button class="btn-refresh" onclick="carregarConfiguracoes()">
+                            <span>🔄</span> Recarregar
+                        </button>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group" id="group-iss">
+                        <label>ISS (%)</label>
+                        <input type="number" id="iss" value="5" step="0.1" min="0" max="20" onchange="validarNumero(this, 'ISS', 0, 20); calcularPremissas()">
+                        <div class="error-message">Valor deve estar entre 0 e 20</div>
+                    </div>
+                    <div class="form-group" id="group-simples">
+                        <label>Simples Nacional (%)</label>
+                        <input type="number" id="simples" value="6" step="0.1" min="0" max="30" onchange="validarNumero(this, 'Simples', 0, 30); calcularPremissas()">
+                        <div class="error-message">Valor deve estar entre 0 e 30</div>
+                    </div>
+                    <div class="form-group" id="group-taxas">
+                        <label>Taxas Financeiras (%)</label>
+                        <input type="number" id="taxas" value="3" step="0.1" min="0" max="10" onchange="validarNumero(this, 'Taxas', 0, 10); calcularPremissas()">
+                        <div class="error-message">Valor deve estar entre 0 e 10</div>
+                    </div>
+                    <div class="form-group" id="group-seguranca">
+                        <label>Margem de Segurança (%)</label>
+                        <input type="number" id="seguranca" value="2" step="0.1" min="0" max="10" onchange="validarNumero(this, 'Segurança', 0, 10); calcularPremissas()">
+                        <div class="error-message">Valor deve estar entre 0 e 10</div>
+                    </div>
+                    <div class="form-group" id="group-dias">
+                        <label>Dias Úteis / Mês</label>
+                        <input type="number" id="diasUteis" value="22" min="1" max="31" onchange="validarNumero(this, 'Dias Úteis', 1, 31); calcularPremissas()">
+                        <div class="error-message">Valor deve estar entre 1 e 31</div>
+                    </div>
+                    <div class="form-group" id="group-horas">
+                        <label>Horas Produtivas / Dia</label>
+                        <input type="number" id="horasDia" value="6" min="1" max="24" onchange="validarNumero(this, 'Horas/Dia', 1, 24); calcularPremissas()">
+                        <div class="error-message">Valor deve estar entre 1 e 24</div>
+                    </div>
+                </div>
+                <div class="result-card">
+                    <h3 style="opacity: 0.9; margin-bottom: 8px;">Capacidade Produtiva Mensal</h3>
+                    <div class="price-value" id="capacidadeMensal">132 horas</div>
+                    <p style="opacity: 0.8;">Horas disponíveis para alocação em projetos</p>
+                </div>
+                <div id="premissas-success" class="success-message" style="display: none;">
+                    <span>✅</span> <span id="premissas-success-text"></span>
+                </div>
+                <div id="premissas-warning" class="warning-message" style="display: none;">
+                    <span>⚠️</span> <span id="premissas-warning-text"></span>
+                </div>
+                <div id="premissas-error" class="error-message-box" style="display: none;">
+                    <span>❌</span> <span id="premissas-error-text"></span>
+                </div>
+            </div>
+
+            <!-- Módulo 2: Custos Fixos -->
+            <div id="module-custos-fixos" class="module">
+                <div class="data-hora-badge">
+                    <span>📅</span> <span id="dataHoraAtual2"></span>
+                </div>
+                <div class="header-with-button">
+                    <h3>
+                        <span>🏢</span> Custos Estruturais
+                    </h3>
+                    <div class="button-group">
+                        <button class="btn-save small" onclick="salvarCustosFixos()">
+                            <span>💾</span> Salvar
+                        </button>
+                        <button class="btn-refresh" onclick="carregarCustosFixos()">
+                            <span>🔄</span> Recarregar
+                        </button>
+                    </div>
+                </div>
+                <button class="btn-add" onclick="adicionarCustoFixo()">
+                    <span>+</span> Novo Custo Fixo
+                </button>
+                <table class="data-table" id="tabelaCustosFixos">
+                    <thead>
+                        <tr>
+                            <th>DESCRIÇÃO</th>
+                            <th>VALOR MENSAL (R$)</th>
+                            <th>TIPO</th>
+                            <th>AÇÕES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Linhas serão adicionadas dinamicamente -->
+                    </tbody>
+                </table>
+                <div class="result-card">
+                    <h3 style="opacity: 0.9; margin-bottom: 8px;">Custo/Hora Estrutural</h3>
+                    <div class="price-value" id="custoHoraEstrutural">R$ 0,00</div>
+                    <p>Baseado na capacidade produtiva de <span id="capacidadeRef">132</span> horas/mês</p>
+                </div>
+                <div id="custos-success" class="success-message" style="display: none;">
+                    <span>✅</span> <span id="custos-success-text"></span>
+                </div>
+                <div id="custos-warning" class="warning-message" style="display: none;">
+                    <span>⚠️</span> <span id="custos-warning-text"></span>
+                </div>
+                <div id="custos-error" class="error-message-box" style="display: none;">
+                    <span>❌</span> <span id="custos-error-text"></span>
+                </div>
+            </div>
+
+            <!-- Módulo 3: Mão de Obra -->
+            <div id="module-mao-obra" class="module">
+                <div class="data-hora-badge">
+                    <span>📅</span> <span id="dataHoraAtual3"></span>
+                </div>
+                <div class="header-with-button">
+                    <h3>
+                        <span>👥</span> Cadastro de Profissionais
+                    </h3>
+                    <div class="button-group">
+                        <button class="btn-save small" onclick="salvarProfissionais()">
+                            <span>💾</span> Salvar
+                        </button>
+                        <button class="btn-refresh" onclick="carregarProfissionais()">
+                            <span>🔄</span> Recarregar
+                        </button>
+                        <button class="btn-example" onclick="carregarProfissionaisExemplo()">
+                            <span>📋</span> Exemplos
+                        </button>
+                    </div>
+                </div>
+                <button class="btn-add" onclick="adicionarProfissional()">
+                    <span>+</span> Novo Profissional
+                </button>
+                <table class="data-table" id="tabelaProfissionais">
+                    <thead>
+                        <tr>
+                            <th>NOME</th>
+                            <th>SALÁRIO BASE (R$)</th>
+                            <th>ENCARGOS (%)</th>
+                            <th>BENEFÍCIOS (R$)</th>
+                            <th>CUSTO TOTAL (R$)</th>
+                            <th>VALOR HORA (R$)</th>
+                            <th>AÇÕES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Linhas serão adicionadas dinamicamente -->
+                    </tbody>
+                </table>
+                <div id="profissionais-success" class="success-message" style="display: none;">
+                    <span>✅</span> <span id="profissionais-success-text"></span>
+                </div>
+                <div id="profissionais-warning" class="warning-message" style="display: none;">
+                    <span>⚠️</span> <span id="profissionais-warning-text"></span>
+                </div>
+                <div id="profissionais-error" class="error-message-box" style="display: none;">
+                    <span>❌</span> <span id="profissionais-error-text"></span>
+                </div>
+            </div>
+
+            <!-- Módulo 4: Simulador -->
+            <div id="module-simulador" class="module">
+                <div class="data-hora-badge">
+                    <span>📅</span> <span id="dataHoraAtual4"></span>
+                </div>
+                <div class="header-with-button">
+                    <h3>
+                        <span>📊</span> Simulador de Precificação
+                    </h3>
+                    <div class="button-group">
+                        <button class="btn-save small" onclick="salvarSimulacao()">
+                            <span>💾</span> Salvar
+                        </button>
+                        <button class="btn-export" onclick="exportarProposta()" style="margin-top: 0; width: auto;">
+                            <span>📄</span> PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Profissional</label>
+                        <select id="selectProfissional" onchange="simularPreco()">
+                            <option value="">Selecione um profissional</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="group-horas-projeto">
+                        <label>Horas Estimadas</label>
+                        <input type="number" id="horasProjeto" value="0" min="0" onchange="validarNumero(this, 'Horas', 0, 1000); simularPreco()">
+                        <div class="error-message">Valor deve ser positivo</div>
+                    </div>
+                    <div class="form-group" id="group-custos-diretos">
+                        <label>Custos Diretos (R$)</label>
+                        <input type="number" id="custosDiretos" value="0" min="0" onchange="validarNumero(this, 'Custos Diretos', 0); simularPreco()">
+                        <div class="error-message">Valor deve ser positivo</div>
+                    </div>
+                    <div class="form-group" id="group-margem">
+                        <label>Margem de Lucro Desejada (%)</label>
+                        <input type="number" id="margemLucro" value="20" min="0" max="100" onchange="validarNumero(this, 'Margem', 0, 100); simularPreco()">
+                        <div class="error-message">Valor deve estar entre 0 e 100</div>
+                    </div>
+                    <div class="form-group" id="group-desconto">
+                        <label>Desconto (%)</label>
+                        <input type="number" id="desconto" value="0" min="0" max="100" onchange="validarNumero(this, 'Desconto', 0, 100); simularPreco()">
+                        <div class="error-message">Valor deve estar entre 0 e 100</div>
+                    </div>
+                </div>
+
+                <div class="simulator-container">
+                    <h3 style="color: var(--primary); margin-bottom: 24px;">Composição do Preço</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressComposicao" style="width: 0%"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 16px; font-weight: 600; flex-wrap: wrap; gap: 8px;">
+                        <span style="color: var(--primary);">Custos: <span id="percentCustos">0%</span></span>
+                        <span style="color: var(--warning);">Impostos: <span id="percentImpostos">0%</span></span>
+                        <span style="color: var(--success);">Lucro: <span id="percentLucro">0%</span></span>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <h3 style="opacity: 0.9; margin-bottom: 8px;">Preço de Venda Sugerido</h3>
+                    <div class="price-value" id="precoFinal">R$ 0,00</div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <div>
+                            <div style="font-size: 14px; opacity: 0.8;">Com desconto</div>
+                            <div style="font-size: 24px; font-weight: bold;" id="precoComDesconto">R$ 0,00</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 14px; opacity: 0.8;">Lucro líquido</div>
+                            <div style="font-size: 24px; font-weight: bold;" id="lucroLiquido">R$ 0,00</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 14px; opacity: 0.8;">Markup</div>
+                            <div style="font-size: 24px; font-weight: bold;" id="markup">0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerta de Capacidade -->
+                <div class="alert" id="alertaCapacidade" style="display: none;">
+                    <span style="font-size: 24px;">⚠️</span>
+                    <div>
+                        <strong>Atenção:</strong> As horas alocadas excedem a capacidade disponível da equipe!
+                        <div style="font-size: 14px; margin-top: 4px;">Capacidade: <span id="capacidadeTotal">132</span>h | Solicitado: <span id="horasSolicitadas">0</span>h</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3 style="color: var(--primary); margin-bottom: 24px;">📈 Ponto de Equilíbrio</h3>
+                    <p style="margin-bottom: 16px;">Você precisa vender <strong style="color: var(--primary); font-size: 20px;" id="breakEven">0</strong> projetos como este para cobrir os custos fixos</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBreakEven" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div id="simulacao-success" class="success-message" style="display: none;">
+                    <span>✅</span> <span id="simulacao-success-text"></span>
+                </div>
+                <div id="simulacao-warning" class="warning-message" style="display: none;">
+                    <span>⚠️</span> <span id="simulacao-warning-text"></span>
+                </div>
+                <div id="simulacao-error" class="error-message-box" style="display: none;">
+                    <span>❌</span> <span id="simulacao-error-text"></span>
+                </div>
+            </div>
+
+            <!-- Módulo 5: Dashboard -->
+            <div id="module-dashboard" class="module">
+                <div class="data-hora-badge">
+                    <span>📅</span> <span id="dataHoraAtual5"></span>
+                </div>
+                <div class="module-title">
+                    <span>📈</span> Dashboard Executivo
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="metric-card">
+                        <div class="metric-title">Capacidade Utilizada</div>
+                        <div class="metric-value" id="capacidadeUtilizada">0%</div>
+                        <div class="metric-trend" id="trendCapacidade">📈 0% vs mês anterior</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">Ticket Médio</div>
+                        <div class="metric-value" id="ticketMedio">R$ 0,00</div>
+                        <div class="metric-trend" id="trendTicket">📈 0% vs mês anterior</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">Margem Média</div>
+                        <div class="metric-value" id="margemMedia">0%</div>
+                        <div class="metric-trend" id="trendMargem">📈 0% vs mês anterior</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">Projetos no Mês</div>
+                        <div class="metric-value" id="projetosMes">0</div>
+                        <div class="metric-trend" id="trendProjetos">🎯 Meta: 0</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3 style="color: var(--primary); margin-bottom: 24px;">Composição Média dos Preços</h3>
+                    <div style="display: flex; align-items: flex-end; gap: 32px; margin-top: 32px; height: 250px;">
+                        <div style="flex: 1; text-align: center;">
+                            <div style="background: linear-gradient(180deg, var(--primary), var(--primary-light)); height: 0px; width: 100%; border-radius: 16px 16px 0 0; margin-bottom: 12px; transition: height 0.3s;" id="barraCustos"></div>
+                            <span style="font-weight: 600; color: var(--primary);">Custos</span>
+                            <div style="color: var(--gray); font-size: 14px;" id="percentCustosDash">0%</div>
+                        </div>
+                        <div style="flex: 1; text-align: center;">
+                            <div style="background: linear-gradient(180deg, var(--warning), #ff9800); height: 0px; width: 100%; border-radius: 16px 16px 0 0; margin-bottom: 12px; transition: height 0.3s;" id="barraImpostos"></div>
+                            <span style="font-weight: 600; color: var(--warning);">Impostos</span>
+                            <div style="color: var(--gray); font-size: 14px;" id="percentImpostosDash">0%</div>
+                        </div>
+                        <div style="flex: 1; text-align: center;">
+                            <div style="background: linear-gradient(180deg, var(--success), #66bb6a); height: 0px; width: 100%; border-radius: 16px 16px 0 0; margin-bottom: 12px; transition: height 0.3s;" id="barraLucro"></div>
+                            <span style="font-weight: 600; color: var(--success);">Lucro</span>
+                            <div style="color: var(--gray); font-size: 14px;" id="percentLucroDash">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Últimas simulações -->
+                <div class="chart-container">
+                    <h3 style="color: var(--primary); margin-bottom: 24px;">Últimas Simulações</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="tabelaSimulacoes">
+                            <thead>
+                                <tr>
+                                    <th>DATA</th>
+                                    <th>PROFISSIONAL</th>
+                                    <th>HORAS</th>
+                                    <th>VALOR</th>
+                                    <th>MARGEM</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="6" style="text-align: center; color: var(--gray);">Nenhuma simulação encontrada</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <button class="btn-save" onclick="carregarSimulacoes()" style="margin-top: 16px;">
+                    <span>🔄</span> Atualizar Dashboard
+                </button>
+                <button class="btn-export" onclick="exportarRelatorioCompleto()">
+                    <span>📊</span> Exportar Relatório Completo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // URL do Google Apps Script
+        const URL_GAS = "https://script.google.com/macros/s/AKfycbxY7ohs4Ad_vrfhSDsCtYvZcDxN21B1_uIGv9ql7UxEPLuI56Xm9xFb7_Lxp-fVhCML6Q/exec";
+
+        // Estado da aplicação
+        let sheetsOnline = true;
+        let tentativasReconexao = 0;
+
+        // ========== FUNÇÕES DE UTILIDADE ==========
+        
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        function formatarDataHoraBR() {
+            const agora = new Date();
+            const dia = String(agora.getDate()).padStart(2, '0');
+            const mes = String(agora.getMonth() + 1).padStart(2, '0');
+            const ano = agora.getFullYear();
+            const horas = String(agora.getHours()).padStart(2, '0');
+            const minutos = String(agora.getMinutes()).padStart(2, '0');
+            const segundos = String(agora.getSeconds()).padStart(2, '0');
+            
+            return `${dia}/${mes}/${ano} ${horas}:${minutos}:${segundos}`;
+        }
+
+        function formatarDataParaPlanilha() {
+            const agora = new Date();
+            const dia = String(agora.getDate()).padStart(2, '0');
+            const mes = String(agora.getMonth() + 1).padStart(2, '0');
+            const ano = agora.getFullYear();
+            const horas = String(agora.getHours()).padStart(2, '0');
+            const minutos = String(agora.getMinutes()).padStart(2, '0');
+            const segundos = String(agora.getSeconds()).padStart(2, '0');
+            
+            return `${dia}/${mes}/${ano} ${horas}:${minutos}:${segundos}`;
+        }
+
+        function atualizarDataHora() {
+            const dataHoraBR = formatarDataHoraBR();
+            for (let i = 1; i <= 5; i++) {
+                const elemento = document.getElementById(`dataHoraAtual${i}`);
+                if (elemento) {
+                    elemento.innerText = dataHoraBR;
+                }
+            }
+        }
+
+        setInterval(atualizarDataHora, 1000);
+
+        // ========== VALIDAÇÕES ==========
+
+        function validarNumero(input, nome, min = 0, max = Infinity) {
+            const grupo = input.closest('.form-group');
+            const valor = parseFloat(input.value);
+            
+            if (isNaN(valor) || valor < min || valor > max) {
+                grupo.classList.add('error');
+                return false;
+            } else {
+                grupo.classList.remove('error');
+                return true;
+            }
+        }
+
+        function validarTodosCampos() {
+            let valido = true;
+            
+            valido &= validarNumero(document.getElementById('iss'), 'ISS', 0, 20);
+            valido &= validarNumero(document.getElementById('simples'), 'Simples', 0, 30);
+            valido &= validarNumero(document.getElementById('taxas'), 'Taxas', 0, 10);
+            valido &= validarNumero(document.getElementById('seguranca'), 'Segurança', 0, 10);
+            valido &= validarNumero(document.getElementById('diasUteis'), 'Dias Úteis', 1, 31);
+            valido &= validarNumero(document.getElementById('horasDia'), 'Horas/Dia', 1, 24);
+            
+            return valido;
+        }
+
+        // ========== MENU E NAVEGAÇÃO ==========
+
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('open');
+            mainContent.classList.toggle('expanded');
+        }
+
+        function toggleTema() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('tema', isDark ? 'escuro' : 'claro');
+            document.getElementById('themeToggle').innerText = isDark ? '☀️' : '🌓';
+        }
+
+        // Carregar tema salvo
+        const temaSalvo = localStorage.getItem('tema');
+        if (temaSalvo === 'escuro') {
+            document.body.classList.add('dark-theme');
+            document.getElementById('themeToggle').innerText = '☀️';
+        }
+
+        function showModule(moduleName, element) {
+            document.querySelectorAll('.module').forEach(module => {
+                module.classList.remove('active-module');
+            });
+            
+            document.getElementById(`module-${moduleName}`).classList.add('active-module');
+            
+            const titles = {
+                'premissas': 'Premissas e Configurações',
+                'custos-fixos': 'Custos Fixos',
+                'mao-obra': 'Mão de Obra',
+                'simulador': 'Simulador de Precificação',
+                'dashboard': 'Dashboard Executivo'
+            };
+            document.getElementById('moduleTitle').innerText = titles[moduleName];
+            
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+            
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+                document.getElementById('mainContent').classList.add('expanded');
+            }
+            
+            atualizarDataHora();
+        }
+
+        // ========== MENSAGENS ==========
+
+        function showSuccessMessage(elementId, texto) {
+            const msg = document.getElementById(elementId);
+            const textElement = document.getElementById(elementId + '-text');
+            if (textElement) textElement.innerText = texto;
+            msg.style.display = 'flex';
+            setTimeout(() => {
+                msg.style.display = 'none';
+            }, 3000);
+        }
+
+        function showWarningMessage(elementId, texto) {
+            const msg = document.getElementById(elementId);
+            const textElement = document.getElementById(elementId + '-text');
+            if (textElement) textElement.innerText = texto;
+            msg.style.display = 'flex';
+            setTimeout(() => {
+                msg.style.display = 'none';
+            }, 5000);
+        }
+
+        function showErrorMessage(elementId, texto) {
+            const msg = document.getElementById(elementId);
+            const textElement = document.getElementById(elementId + '-text');
+            if (textElement) textElement.innerText = texto;
+            msg.style.display = 'flex';
+        }
+
+        function atualizarStatusSheets(online) {
+            const indicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            
+            if (online) {
+                indicator.className = 'status-indicator status-success';
+                statusText.innerText = 'Google Sheets Online';
+                sheetsOnline = true;
+                tentativasReconexao = 0;
+            } else {
+                indicator.className = 'status-indicator status-error';
+                statusText.innerText = 'Google Sheets Offline (usando local)';
+                sheetsOnline = false;
+            }
+        }
+
+        // ========== PERSISTÊNCIA LOCAL ==========
+
+        function salvarLocalmente(tipo, dados) {
+            try {
+                const chave = `pricing_${tipo}`;
+                localStorage.setItem(chave, JSON.stringify({
+                    dados: dados,
+                    timestamp: new Date().toISOString()
+                }));
+                return true;
+            } catch (e) {
+                console.error('Erro ao salvar localmente:', e);
+                return false;
+            }
+        }
+
+        function carregarLocalmente(tipo) {
+            try {
+                const chave = `pricing_${tipo}`;
+                const item = localStorage.getItem(chave);
+                if (item) {
+                    return JSON.parse(item).dados;
+                }
+            } catch (e) {
+                console.error('Erro ao carregar localmente:', e);
+            }
+            return null;
+        }
+
+        // ========== INTEGRAÇÃO COM GOOGLE SHEETS ==========
+
+        async function enviarParaPlanilha(dados) {
+            showLoading();
+            
+            try {
+                // Usar no-cors para POST (única forma de funcionar com Google Apps Script)
+                const response = await fetch(URL_GAS, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(dados)
+                });
+                
+                console.log('Dados enviados para planilha:', dados);
+                
+                // Salvar localmente como backup
+                salvarLocalmente(dados.tipo, dados);
+                
+                // Verificar conexão com GET
+                verificarConexaoSheets();
+                
+                hideLoading();
+                return true;
+                
+            } catch (error) {
+                console.error('Erro ao enviar para planilha:', error);
+                
+                salvarLocalmente(dados.tipo, dados);
+                atualizarStatusSheets(false);
+                
+                hideLoading();
+                return false;
+            }
+        }
+
+        async function verificarConexaoSheets() {
+            try {
+                const response = await fetch(URL_GAS + '?tipo=ping', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    atualizarStatusSheets(true);
+                } else {
+                    atualizarStatusSheets(false);
+                }
+            } catch (error) {
+                atualizarStatusSheets(false);
+            }
+        }
+
+        // ========== CONFIGURAÇÕES ==========
+
+        async function salvarConfiguracoes() {
+            if (!validarTodosCampos()) {
+                showErrorMessage('premissas-error', 'Corrija os erros nos campos antes de salvar');
+                return;
+            }
+
+            const btn = event.currentTarget;
+            const textoOriginal = btn.innerHTML;
+            btn.innerHTML = '<span>⏳</span> Salvando...';
+            btn.disabled = true;
+
+            const dados = {
+                tipo: 'configuracoes',
+                iss: parseFloat(document.getElementById('iss').value) || 0,
+                simples: parseFloat(document.getElementById('simples').value) || 0,
+                taxas: parseFloat(document.getElementById('taxas').value) || 0,
+                seguranca: parseFloat(document.getElementById('seguranca').value) || 0,
+                diasUteis: parseFloat(document.getElementById('diasUteis').value) || 22,
+                horasDia: parseFloat(document.getElementById('horasDia').value) || 6,
+                dataHora: formatarDataParaPlanilha(),
+                timestamp: new Date().toISOString()
+            };
+            
+            const sucesso = await enviarParaPlanilha(dados);
+            
+            if (sucesso) {
+                btn.innerHTML = '<span>✅</span> Salvo!';
+                showSuccessMessage('premissas-success', 'Configurações salvas com sucesso!');
+                document.getElementById('lastSync').innerText = formatarDataHoraBR();
+            } else {
+                btn.innerHTML = '<span>⚠️</span> Salvo localmente';
+                showWarningMessage('premissas-warning', 'Google Sheets offline. Dados salvos localmente.');
+            }
+            
+            setTimeout(() => {
+                btn.innerHTML = textoOriginal;
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        async function carregarConfiguracoes() {
+            showLoading();
+            
+            try {
+                const response = await fetch(URL_GAS + '?tipo=configuracoes', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const dados = await response.json();
+                
+                if (dados.status === 'sucesso' && dados.dados) {
+                    document.getElementById('iss').value = dados.dados.iss || 5;
+                    document.getElementById('simples').value = dados.dados.simples || 6;
+                    document.getElementById('taxas').value = dados.dados.taxas || 3;
+                    document.getElementById('seguranca').value = dados.dados.seguranca || 2;
+                    document.getElementById('diasUteis').value = dados.dados.diasUteis || 22;
+                    document.getElementById('horasDia').value = dados.dados.horasDia || 6;
+                    
+                    atualizarStatusSheets(true);
+                    showSuccessMessage('premissas-success', 'Configurações carregadas da planilha!');
+                    calcularPremissas();
+                }
+            } catch (error) {
+                console.warn('Erro ao carregar do Sheets, usando local:', error);
+                atualizarStatusSheets(false);
+                
+                const local = carregarLocalmente('configuracoes');
+                if (local) {
+                    document.getElementById('iss').value = local.iss || 5;
+                    document.getElementById('simples').value = local.simples || 6;
+                    document.getElementById('taxas').value = local.taxas || 3;
+                    document.getElementById('seguranca').value = local.seguranca || 2;
+                    document.getElementById('diasUteis').value = local.diasUteis || 22;
+                    document.getElementById('horasDia').value = local.horasDia || 6;
+                    
+                    showWarningMessage('premissas-warning', 'Usando dados locais (offline)');
+                    calcularPremissas();
+                }
+            }
+            
+            hideLoading();
+        }
+
+        // ========== CUSTOS FIXOS ==========
+
+        async function salvarCustosFixos() {
+            const btn = event.currentTarget;
+            const textoOriginal = btn.innerHTML;
+            btn.innerHTML = '<span>⏳</span> Salvando...';
+            btn.disabled = true;
+
+            const custos = [];
+            document.querySelectorAll('#tabelaCustosFixos tbody tr').forEach(linha => {
+                const desc = linha.querySelector('.custo-desc')?.value || '';
+                const valor = parseFloat(linha.querySelector('.custo-valor')?.value) || 0;
+                if (desc && desc.trim() !== '' && valor > 0) {
+                    custos.push({ descricao: desc, valor: valor });
+                }
+            });
+
+            const dados = {
+                tipo: 'custos_fixos',
+                custos: custos,
+                total: calcularTotalCustosFixos(),
+                dataHora: formatarDataParaPlanilha(),
+                timestamp: new Date().toISOString()
+            };
+            
+            const sucesso = await enviarParaPlanilha(dados);
+            
+            if (sucesso) {
+                btn.innerHTML = '<span>✅</span> Salvo!';
+                showSuccessMessage('custos-success', 'Custos fixos salvos com sucesso!');
+                document.getElementById('lastSync').innerText = formatarDataHoraBR();
+            } else {
+                btn.innerHTML = '<span>⚠️</span> Salvo localmente';
+                showWarningMessage('custos-warning', 'Google Sheets offline. Dados salvos localmente.');
+            }
+            
+            setTimeout(() => {
+                btn.innerHTML = textoOriginal;
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        async function carregarCustosFixos() {
+            showLoading();
+            
+            try {
+                const response = await fetch(URL_GAS + '?tipo=custos_fixos', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const dados = await response.json();
+                
+                if (dados.status === 'sucesso' && dados.dados && dados.dados.length > 0) {
+                    const tabela = document.getElementById('tabelaCustosFixos').getElementsByTagName('tbody')[0];
+                    tabela.innerHTML = '';
+                    
+                    // Agrupar por timestamp para pegar a versão mais recente
+                    const custosPorTimestamp = {};
+                    dados.dados.forEach(item => {
+                        if (!custosPorTimestamp[item.data] || new Date(item.data) > new Date(custosPorTimestamp[item.data].data)) {
+                            custosPorTimestamp[item.data] = item;
+                        }
+                    });
+                    
+                    // Pegar o timestamp mais recente
+                    const timestamps = Object.keys(custosPorTimestamp).sort().reverse();
+                    if (timestamps.length > 0) {
+                        const custosRecentes = custosPorTimestamp[timestamps[0]];
+                        if (custosRecentes.descricao && custosRecentes.valor) {
+                            const novaLinha = tabela.insertRow();
+                            novaLinha.innerHTML = `
+                                <td><input type="text" value="${custosRecentes.descricao}" class="custo-desc" placeholder="Ex: Aluguel, Internet, etc"></td>
+                                <td><input type="number" value="${custosRecentes.valor}" class="custo-valor" onchange="calcularCustoFixoHora()"></td>
+                                <td>Fixo</td>
+                                <td><button onclick="removerLinha(this)" style="background: none; border: none; cursor: pointer; font-size: 18px;">🗑️</button></td>
+                            `;
+                        }
+                    }
+                    
+                    atualizarStatusSheets(true);
+                    showSuccessMessage('custos-success', 'Custos fixos carregados da planilha!');
+                    calcularCustoFixoHora();
+                }
+            } catch (error) {
+                console.warn('Erro ao carregar custos do Sheets:', error);
+                atualizarStatusSheets(false);
+                
+                const local = carregarLocalmente('custos_fixos');
+                if (local && local.custos) {
+                    const tabela = document.getElementById('tabelaCustosFixos').getElementsByTagName('tbody')[0];
+                    tabela.innerHTML = '';
+                    
+                    local.custos.forEach(custo => {
+                        const novaLinha = tabela.insertRow();
+                        novaLinha.innerHTML = `
+                            <td><input type="text" value="${custo.descricao}" class="custo-desc" placeholder="Ex: Aluguel, Internet, etc"></td>
+                            <td><input type="number" value="${custo.valor}" class="custo-valor" onchange="calcularCustoFixoHora()"></td>
+                            <td>Fixo</td>
+                            <td><button onclick="removerLinha(this)" style="background: none; border: none; cursor: pointer; font-size: 18px;">🗑️</button></td>
+                        `;
+                    });
+                    
+                    showWarningMessage('custos-warning', 'Usando dados locais (offline)');
+                    calcularCustoFixoHora();
+                }
+            }
+            
+            hideLoading();
+        }
+
+        // ========== PROFISSIONAIS ==========
+
+        async function salvarProfissionais() {
+            const btn = event.currentTarget;
+            const textoOriginal = btn.innerHTML;
+            btn.innerHTML = '<span>⏳</span> Salvando...';
+            btn.disabled = true;
+
+            const profissionais = [];
+            document.querySelectorAll('#tabelaProfissionais tbody tr').forEach(linha => {
+                const nome = linha.querySelector('.prof-nome')?.value || '';
+                const salario = parseFloat(linha.querySelector('.prof-salario')?.value) || 0;
+                const encargos = parseFloat(linha.querySelector('.prof-encargos')?.value) || 0;
+                const beneficios = parseFloat(linha.querySelector('.prof-beneficios')?.value) || 0;
+                
+                if (nome && nome.trim() !== '' && salario > 0) {
+                    profissionais.push({ 
+                        nome: nome, 
+                        salario: salario, 
+                        encargos: encargos, 
+                        beneficios: beneficios,
+                        custoTotal: salario * (1 + encargos/100) + beneficios,
+                        valorHora: (salario * (1 + encargos/100) + beneficios) / 176
+                    });
+                }
+            });
+
+            const dados = {
+                tipo: 'profissionais',
+                profissionais: profissionais,
+                dataHora: formatarDataParaPlanilha(),
+                timestamp: new Date().toISOString()
+            };
+            
+            const sucesso = await enviarParaPlanilha(dados);
+            
+            if (sucesso) {
+                btn.innerHTML = '<span>✅</span> Salvo!';
+                showSuccessMessage('profissionais-success', 'Profissionais salvos com sucesso!');
+                document.getElementById('lastSync').innerText = formatarDataHoraBR();
+            } else {
+                btn.innerHTML = '<span>⚠️</span> Salvo localmente';
+                showWarningMessage('profissionais-warning', 'Google Sheets offline. Dados salvos localmente.');
+            }
+            
+            setTimeout(() => {
+                btn.innerHTML = textoOriginal;
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        async function carregarProfissionais() {
+            showLoading();
+            
+            try {
+                const response = await fetch(URL_GAS + '?tipo=profissionais', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const dados = await response.json();
+                
+                if (dados.status === 'sucesso' && dados.dados && dados.dados.length > 0) {
+                    const tabela = document.getElementById('tabelaProfissionais').getElementsByTagName('tbody')[0];
+                    tabela.innerHTML = '';
+                    
+                    // Agrupar por timestamp
+                    const profPorTimestamp = {};
+                    dados.dados.forEach(item => {
+                        if (!profPorTimestamp[item.data] || new Date(item.data) > new Date(profPorTimestamp[item.data].data)) {
+                            profPorTimestamp[item.data] = item;
+                        }
+                    });
+                    
+                    // Pegar timestamps mais recentes
+                    const timestamps = Object.keys(profPorTimestamp).sort().reverse();
+                    timestamps.forEach(ts => {
+                        const prof = profPorTimestamp[ts];
+                        if (prof.nome) {
+                            const novaLinha = tabela.insertRow();
+                            novaLinha.innerHTML = `
+                                <td><input type="text" value="${prof.nome}" class="prof-nome" placeholder="Nome"></td>
+                                <td><input type="number" value="${prof.salario || 0}" class="prof-salario" onchange="calcularCustoProfissional(this)"></td>
+                                <td><input type="number" value="${prof.encargos || 80}" class="prof-encargos" onchange="calcularCustoProfissional(this)"></td>
+                                <td><input type="number" value="${prof.beneficios || 0}" class="prof-beneficios" onchange="calcularCustoProfissional(this)"></td>
+                                <td class="prof-custo-total">R$ ${prof.custoTotal ? prof.custoTotal.toFixed(2).replace('.', ',') : '0,00'}</td>
+                                <td class="prof-valor-hora">R$ ${prof.valorHora ? prof.valorHora.toFixed(2).replace('.', ',') : '0,00'}</td>
+                                <td><button onclick="removerLinha(this)" style="background: none; border: none; cursor: pointer; font-size: 18px;">🗑️</button></td>
+                            `;
+                        }
+                    });
+                    
+                    atualizarStatusSheets(true);
+                    showSuccessMessage('profissionais-success', 'Profissionais carregados da planilha!');
+                    atualizarSelectProfissionais();
+                }
+            } catch (error) {
+                console.warn('Erro ao carregar profissionais do Sheets:', error);
+                atualizarStatusSheets(false);
+                
+                const local = carregarLocalmente('profissionais');
+                if (local && local.profissionais) {
+                    const tabela = document.getElementById('tabelaProfissionais').getElementsByTagName('tbody')[0];
+                    tabela.innerHTML = '';
+                    
+                    local.profissionais.forEach(prof => {
+                        const novaLinha = tabela.insertRow();
+                        const custoTotal = prof.salario * (1 + prof.encargos/100) + prof.beneficios;
+                        const valorHora = custoTotal / 176;
+                        
+                        novaLinha.innerHTML = `
+                            <td><input type="text" value="${prof.nome}" class="prof-nome" placeholder="Nome"></td>
+                            <td><input type="number" value="${prof.salario}" class="prof-salario" onchange="calcularCustoProfissional(this)"></td>
+                            <td><input type="number" value="${prof.encargos}" class="prof-encargos" onchange="calcularCustoProfissional(this)"></td>
+                            <td><input type="number" value="${prof.beneficios}" class="prof-beneficios" onchange="calcularCustoProfissional(this)"></td>
+                            <td class="prof-custo-total">R$ ${custoTotal.toFixed(2).replace('.', ',')}</td>
+                            <td class="prof-valor-hora">R$ ${valorHora.toFixed(2).replace('.', ',')}</td>
+                            <td><button onclick="removerLinha(this)" style="background: none; border: none; cursor: pointer; font-size: 18px;">🗑️</button></td>
+                        `;
+                    });
+                    
+                    showWarningMessage('profissionais-warning', 'Usando dados locais (offline)');
+                    atualizarSelectProfissionais();
+                }
+            }
+            
+            hideLoading();
+        }
+
+        function carregarProfissionaisExemplo() {
+            const exemplos = [
+                { nome: 'Desenvolvedor Sênior', salario: 8000, encargos: 80, beneficios: 1000 },
+                { nome: 'Analista Pleno', salario: 4500, encargos: 80, beneficios: 600 },
+                { nome: 'Designer UI/UX', salario: 5000, encargos: 80, beneficios: 500 },
+                { nome: 'Gerente de Projetos', salario: 7000, encargos: 80, beneficios: 800 }
+            ];
+            
+            const tabela = document.getElementById('tabelaProfissionais').getElementsByTagName('tbody')[0];
+            tabela.innerHTML = '';
+            
+            exemplos.forEach(prof => {
+                const novaLinha = tabela.insertRow();
+                const custoTotal = prof.salario * (1 + prof.encargos/100) + prof.beneficios;
+                const valorHora = custoTotal / 176;
+                
+                novaLinha.innerHTML = `
+                    <td><input type="text" value="${prof.nome}" class="prof-nome" placeholder="Nome"></td>
+                    <td><input type="number" value="${prof.salario}" class="prof-salario" onchange="calcularCustoProfissional(this)"></td>
+                    <td><input type="number" value="${prof.encargos}" class="prof-encargos" onchange="calcularCustoProfissional(this)"></td>
+                    <td><input type="number" value="${prof.beneficios}" class="prof-beneficios" onchange="calcularCustoProfissional(this)"></td>
+                    <td class="prof-custo-total">R$ ${custoTotal.toFixed(2).replace('.', ',')}</td>
+                    <td class="prof-valor-hora">R$ ${valorHora.toFixed(2).replace('.', ',')}</td>
+                    <td><button onclick="removerLinha(this)" style="background: none; border: none; cursor: pointer; font-size: 18px;">🗑️</button></td>
+                `;
+            });
+            
+            atualizarSelectProfissionais();
+            showSuccessMessage('profissionais-success', 'Exemplos carregados com sucesso!');
+        }
+
+        // ========== SIMULAÇÕES ==========
+
+        async function salvarSimulacao() {
+            const profissional = document.getElementById('selectProfissional').selectedOptions[0];
+            if (!profissional || profissional.value === '') {
+                showErrorMessage('simulacao-error', 'Selecione um profissional');
+                return;
+            }
+
+            const btn = event.currentTarget;
+            const textoOriginal = btn.innerHTML;
+            btn.innerHTML = '<span>⏳</span> Salvando...';
+            btn.disabled = true;
+
+            const dadosSimulacao = {
+                tipo: 'simulacao',
+                profissional: profissional.text,
+                valorHora: parseFloat(profissional.value) || 0,
+                horas: parseFloat(document.getElementById('horasProjeto').value) || 0,
+                custosDiretos: parseFloat(document.getElementById('custosDiretos').value) || 0,
+                margemLucro: parseFloat(document.getElementById('margemLucro').value) || 0,
+                desconto: parseFloat(document.getElementById('desconto').value) || 0,
+                precoFinal: document.getElementById('precoFinal').innerText,
+                precoComDesconto: document.getElementById('precoComDesconto').innerText,
+                lucroLiquido: document.getElementById('lucroLiquido').innerText,
+                dataHora: formatarDataParaPlanilha(),
+                timestamp: new Date().toISOString()
+            };
+
+            const sucesso = await enviarParaPlanilha(dadosSimulacao);
+            
+            if (sucesso) {
+                btn.innerHTML = '<span>✅</span> Salvo!';
+                showSuccessMessage('simulacao-success', 'Simulação salva com sucesso!');
+                document.getElementById('lastSync').innerText = formatarDataHoraBR();
+                await carregarSimulacoes();
+                await atualizarDashboardReal();
+            } else {
+                btn.innerHTML = '<span>⚠️</span> Salvo localmente';
+                showWarningMessage('simulacao-warning', 'Google Sheets offline. Dados salvos localmente.');
+            }
+            
+            setTimeout(() => {
+                btn.innerHTML = textoOriginal;
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        async function carregarSimulacoes() {
+            try {
+                const response = await fetch(URL_GAS + '?tipo=simulacoes', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const dados = await response.json();
+                
+                if (dados.status === 'sucesso' && dados.dados && dados.dados.length > 0) {
+                    const tabela = document.getElementById('tabelaSimulacoes').getElementsByTagName('tbody')[0];
+                    tabela.innerHTML = '';
+                    
+                    // Ordenar por data (mais recentes primeiro)
+                    const simulacoesOrdenadas = dados.dados.sort((a, b) => {
+                        return new Date(b.timestamp || b.data) - new Date(a.timestamp || a.data);
+                    });
+                    
+                    simulacoesOrdenadas.slice(0, 20).forEach(sim => {
+                        const novaLinha = tabela.insertRow();
+                        
+                        let dataFormatada = sim.dataHora || sim.data;
+                        if (sim.timestamp) {
+                            const dataObj = new Date(sim.timestamp);
+                            dataFormatada = dataObj.toLocaleDateString('pt-BR') + ' ' + 
+                                           dataObj.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+                        }
+                        
+                        const preco = typeof sim.precoFinal === 'number' ? sim.precoFinal : 
+                                     parseFloat(sim.precoFinal?.replace('R$ ', '').replace('.', '').replace(',', '.') || 0);
+                        
+                        novaLinha.innerHTML = `
+                            <td>${dataFormatada}</td>
+                            <td>${sim.profissional || 'Projeto'}</td>
+                            <td>${sim.horas || 0}h</td>
+                            <td>R$ ${preco.toFixed(2).replace('.', ',')}</td>
+                            <td>${sim.margemLucro || 0}%</td>
+                            <td><span class="badge" style="background: #e8f5e8; color: var(--success);">Ativo</span></td>
+                        `;
+                    });
+                }
+            } catch (error) {
+                console.error('Erro ao carregar simulações:', error);
+                
+                const local = carregarLocalmente('simulacao');
+                if (local) {
+                    const tabela = document.getElementById('tabelaSimulacoes').getElementsByTagName('tbody')[0];
+                    tabela.innerHTML = '';
+                    
+                    const novaLinha = tabela.insertRow();
+                    novaLinha.innerHTML = `
+                        <td>${local.dataHora || 'Data local'}</td>
+                        <td>${local.profissional || 'Projeto'}</td>
+                        <td>${local.horas || 0}h</td>
+                        <td>${local.precoFinal || 'R$ 0,00'}</td>
+                        <td>${local.margemLucro || 0}%</td>
+                        <td><span class="badge" style="background: #fff3e0; color: var(--warning);">Local</span></td>
+                    `;
+                }
+            }
+        }
+
+        // ========== DASHBOARD REAL ==========
+
+        async function atualizarDashboardReal() {
+            showLoading();
+            
+            try {
+                const response = await fetch(URL_GAS + '?tipo=simulacoes', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const dados = await response.json();
+                
+                if (dados.status === 'sucesso' && dados.dados && dados.dados.length > 0) {
+                    const simulacoes = dados.dados.slice(-20);
+                    
+                    let totalPreco = 0;
+                    let totalMargem = 0;
+                    let totalCustos = 0;
+                    let totalImpostos = 0;
+                    let totalLucro = 0;
+                    
+                    const impostosTotais = (parseFloat(document.getElementById('iss').value) + 
+                                           parseFloat(document.getElementById('simples').value) + 
+                                           parseFloat(document.getElementById('taxas').value) + 
+                                           parseFloat(document.getElementById('seguranca').value)) / 100;
+                    
+                    simulacoes.forEach(sim => {
+                        const preco = typeof sim.precoFinal === 'number' ? sim.precoFinal : 
+                                     parseFloat(sim.precoFinal?.replace('R$ ', '').replace('.', '').replace(',', '.') || 0);
+                        
+                        totalPreco += preco;
+                        totalMargem += sim.margemLucro || 0;
+                        
+                        const custoProjeto = (sim.valorHora * sim.horas) + sim.custosDiretos;
+                        
+                        totalCustos += (custoProjeto / preco) * 100;
+                        totalImpostos += impostosTotais * 100;
+                        totalLucro += sim.margemLucro || 0;
+                    });
+                    
+                    const mediaPreco = totalPreco / simulacoes.length;
+                    const mediaMargem = totalMargem / simulacoes.length;
+                    const mediaCustos = totalCustos / simulacoes.length;
+                    const mediaImpostos = totalImpostos / simulacoes.length;
+                    const mediaLucro = totalLucro / simulacoes.length;
+                    
+                    document.getElementById('ticketMedio').innerText = `R$ ${mediaPreco.toFixed(2).replace('.', ',')}`;
+                    document.getElementById('margemMedia').innerText = `${mediaMargem.toFixed(1)}%`;
+                    document.getElementById('projetosMes').innerText = simulacoes.length;
+                    
+                    const capacidadeTotal = parseFloat(document.getElementById('diasUteis').value) * 
+                                           parseFloat(document.getElementById('horasDia').value) || 132;
+                    
+                    const totalHoras = simulacoes.reduce((acc, sim) => acc + (sim.horas || 0), 0);
+                    const percentCapacidade = (totalHoras / (capacidadeTotal * 4) * 100).toFixed(1);
+                    document.getElementById('capacidadeUtilizada').innerText = percentCapacidade + '%';
+                    
+                    const alturaMax = 200;
+                    document.getElementById('barraCustos').style.height = (mediaCustos / 100 * alturaMax) + 'px';
+                    document.getElementById('barraImpostos').style.height = (mediaImpostos / 100 * alturaMax) + 'px';
+                    document.getElementById('barraLucro').style.height = (mediaLucro / 100 * alturaMax) + 'px';
+                    
+                    document.getElementById('percentCustosDash').innerText = mediaCustos.toFixed(1) + '%';
+                    document.getElementById('percentImpostosDash').innerText = mediaImpostos.toFixed(1) + '%';
+                    document.getElementById('percentLucroDash').innerText = mediaLucro.toFixed(1) + '%';
+                    
+                    if (simulacoes.length > 10) {
+                        const anteriores = simulacoes.slice(0, 10);
+                        const recentes = simulacoes.slice(-10);
+                        
+                        const mediaAnterior = anteriores.reduce((acc, sim) => {
+                            const p = typeof sim.precoFinal === 'number' ? sim.precoFinal : 
+                                     parseFloat(sim.precoFinal?.replace('R$ ', '').replace('.', '').replace(',', '.') || 0);
+                            return acc + p;
+                        }, 0) / anteriores.length;
+                        
+                        const variacao = ((mediaPreco - mediaAnterior) / mediaAnterior * 100).toFixed(1);
+                        const sinal = variacao > 0 ? '📈' : '📉';
+                        document.getElementById('trendTicket').innerHTML = `${sinal} ${Math.abs(variacao)}% vs período anterior`;
+                    }
+                }
+            } catch (error) {
+                console.error('Erro ao atualizar dashboard:', error);
+            }
+            
+            hideLoading();
+        }
+
+        // ========== CÁLCULOS DOS MÓDULOS ==========
+
+        function calcularPremissas() {
+            const diasUteis = parseFloat(document.getElementById('diasUteis').value) || 22;
+            const horasDia = parseFloat(document.getElementById('horasDia').value) || 6;
+            const capacidade = diasUteis * horasDia;
+            document.getElementById('capacidadeMensal').innerText = capacidade + ' horas';
+            
+            document.getElementById('capacidadeRef').innerText = capacidade;
+            document.getElementById('capacidadeTotal').innerText = capacidade;
+            calcularCustoFixoHora();
+        }
+
+        function adicionarCustoFixo() {
+            const tabela = document.getElementById('tabelaCustosFixos').getElementsByTagName('tbody')[0];
+            const novaLinha = tabela.insertRow();
+            novaLinha.innerHTML = `
+                <td><input type="text" value="" class="custo-desc" placeholder="Ex: Aluguel, Internet, etc"></td>
+                <td><input type="number" value="0" class="custo-valor" onchange="calcularCustoFixoHora()"></td>
+                <td>Fixo</td>
+                <td><button onclick="removerLinha(this)" style="background: none; border: none; cursor: pointer; font-size: 18px;">🗑️</button></td>
+            `;
+        }
+
+        function calcularCustoFixoHora() {
+            const valores = document.querySelectorAll('.custo-valor');
+            let total = 0;
+            valores.forEach(input => {
+                total += parseFloat(input.value) || 0;
+            });
+            
+            const capacidade = parseFloat(document.getElementById('diasUteis').value) * 
+                              parseFloat(document.getElementById('horasDia').value) || 132;
+            
+            const custoHora = total / capacidade;
+            document.getElementById('custoHoraEstrutural').innerText = 'R$ ' + (custoHora || 0).toFixed(2).replace('.', ',');
+        }
+
+        function adicionarProfissional() {
+            const tabela = document.getElementById('tabelaProfissionais').getElementsByTagName('tbody')[0];
+            const novaLinha = tabela.insertRow();
+            novaLinha.innerHTML = `
+                <td><input type="text" value="" class="prof-nome" placeholder="Ex: Desenvolvedor Sênior"></td>
+                <td><input type="number" value="0" class="prof-salario" onchange="calcularCustoProfissional(this)"></td>
+                <td><input type="number" value="80" class="prof-encargos" onchange="calcularCustoProfissional(this)"></td>
+                <td><input type="number" value="0" class="prof-beneficios" onchange="calcularCustoProfissional(this)"></td>
+                <td class="prof-custo-total">R$ 0,00</td>
+                <td class="prof-valor-hora">R$ 0,00</td>
+                <td><button onclick="removerLinha(this)" style="background: none; border: none; cursor: pointer; font-size: 18px;">🗑️</button></td>
+            `;
+        }
+
+        function calcularCustoProfissional(elemento) {
+            const linha = elemento.closest('tr');
+            const salario = parseFloat(linha.querySelector('.prof-salario').value) || 0;
+            const encargos = parseFloat(linha.querySelector('.prof-encargos').value) || 0;
+            const beneficios = parseFloat(linha.querySelector('.prof-beneficios').value) || 0;
+            
+            const custoTotal = salario * (1 + encargos/100) + beneficios;
+            linha.querySelector('.prof-custo-total').innerText = 'R$ ' + custoTotal.toFixed(2).replace('.', ',');
+            
+            const horasMensais = 176;
+            const valorHora = custoTotal / horasMensais;
+            linha.querySelector('.prof-valor-hora').innerText = 'R$ ' + valorHora.toFixed(2).replace('.', ',');
+            
+            atualizarSelectProfissionais();
+        }
+
+        function atualizarSelectProfissionais() {
+            const select = document.getElementById('selectProfissional');
+            select.innerHTML = '<option value="">Selecione um profissional</option>';
+            
+            document.querySelectorAll('#tabelaProfissionais tbody tr').forEach(linha => {
+                const nome = linha.querySelector('.prof-nome').value;
+                if (nome && nome.trim() !== '') {
+                    const valorHoraText = linha.querySelector('.prof-valor-hora').innerText;
+                    const valorHora = parseFloat(valorHoraText.replace('R$ ', '').replace(',', '.'));
+                    const option = document.createElement('option');
+                    option.value = valorHora;
+                    option.text = `${nome} (R$ ${valorHora.toFixed(2).replace('.', ',')}/h)`;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        function removerLinha(botao) {
+            botao.closest('tr').remove();
+            calcularCustoFixoHora();
+            atualizarSelectProfissionais();
+        }
+
+        function calcularTotalCustosFixos() {
+            let total = 0;
+            document.querySelectorAll('.custo-valor').forEach(input => {
+                total += parseFloat(input.value) || 0;
+            });
+            return total;
+        }
+
+        // ========== SIMULADOR ==========
+
+        function simularPreco() {
+            const valorHora = parseFloat(document.getElementById('selectProfissional').value) || 0;
+            const horas = parseFloat(document.getElementById('horasProjeto').value) || 0;
+            const custosDiretos = parseFloat(document.getElementById('custosDiretos').value) || 0;
+            const margemLucro = parseFloat(document.getElementById('margemLucro').value) || 0;
+            const desconto = parseFloat(document.getElementById('desconto').value) || 0;
+            
+            const iss = parseFloat(document.getElementById('iss').value) || 0;
+            const simples = parseFloat(document.getElementById('simples').value) || 0;
+            const taxas = parseFloat(document.getElementById('taxas').value) || 0;
+            const seguranca = parseFloat(document.getElementById('seguranca').value) || 0;
+            
+            const custoTotal = (valorHora * horas) + custosDiretos;
+            
+            if (custoTotal === 0 || valorHora === 0) {
+                document.getElementById('precoFinal').innerText = 'R$ 0,00';
+                document.getElementById('precoComDesconto').innerText = 'R$ 0,00';
+                document.getElementById('lucroLiquido').innerText = 'R$ 0,00';
+                document.getElementById('markup').innerText = '0.00';
+                document.getElementById('percentCustos').innerText = '0%';
+                document.getElementById('percentImpostos').innerText = '0%';
+                document.getElementById('percentLucro').innerText = '0%';
+                document.getElementById('progressComposicao').style.width = '0%';
+                return;
+            }
+            
+            const impostosTotais = (iss + simples + taxas + seguranca) / 100;
+            const divisor = 1 - (impostosTotais + (margemLucro/100));
+            
+            if (divisor <= 0) {
+                showErrorMessage('simulacao-error', 'Margem muito alta! Reduza o valor.');
+                return;
+            }
+            
+            let precoVenda = custoTotal / divisor;
+            const precoComDesconto = precoVenda * (1 - desconto/100);
+            const markup = (1 / divisor).toFixed(2);
+            
+            document.getElementById('precoFinal').innerText = precoVenda.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+            document.getElementById('precoComDesconto').innerText = precoComDesconto.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+            document.getElementById('lucroLiquido').innerText = (precoComDesconto * margemLucro/100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+            document.getElementById('markup').innerText = markup;
+            
+            const percentCustos = (custoTotal / precoVenda * 100).toFixed(1);
+            document.getElementById('percentCustos').innerText = percentCustos + '%';
+            document.getElementById('percentImpostos').innerText = (impostosTotais * 100).toFixed(1) + '%';
+            document.getElementById('percentLucro').innerText = margemLucro + '%';
+            
+            document.getElementById('progressComposicao').style.width = Math.min(100, parseFloat(percentCustos)) + '%';
+            
+            const capacidadeTotal = parseFloat(document.getElementById('diasUteis').value) * 
+                                    parseFloat(document.getElementById('horasDia').value) || 132;
+            
+            document.getElementById('horasSolicitadas').innerText = horas;
+            
+            if (horas > capacidadeTotal) {
+                document.getElementById('alertaCapacidade').style.display = 'flex';
+            } else {
+                document.getElementById('alertaCapacidade').style.display = 'none';
+            }
+            
+            const totalCustosFixos = calcularTotalCustosFixos();
+            if (totalCustosFixos > 0 && precoComDesconto > 0) {
+                const contribuicaoPorProjeto = precoComDesconto - (custoTotal + (precoComDesconto * impostosTotais));
+                if (contribuicaoPorProjeto <= 0) {
+                    document.getElementById('breakEven').innerText = '∞';
+                    document.getElementById('progressBreakEven').style.width = '0%';
+                    showWarningMessage('simulacao-warning', 'Margem de contribuição negativa!');
+                } else {
+                    const breakEven = Math.ceil(totalCustosFixos / contribuicaoPorProjeto);
+                    document.getElementById('breakEven').innerText = breakEven;
+                    const breakEvenProgress = Math.min(100, (1 / breakEven * 100));
+                    document.getElementById('progressBreakEven').style.width = breakEvenProgress + '%';
+                }
+            } else {
+                document.getElementById('breakEven').innerText = '0';
+                document.getElementById('progressBreakEven').style.width = '0%';
+            }
+        }
+
+        // ========== EXPORTAÇÃO ==========
+
+        function exportarProposta() {
+            const profissional = document.getElementById('selectProfissional').selectedOptions[0];
+            if (!profissional || profissional.value === '') {
+                alert('Selecione um profissional para exportar');
+                return;
+            }
+
+            const preco = document.getElementById('precoFinal').innerText;
+            const precoDesc = document.getElementById('precoComDesconto').innerText;
+            const lucro = document.getElementById('lucroLiquido').innerText;
+            const markup = document.getElementById('markup').innerText;
+            const horas = document.getElementById('horasProjeto').value;
+            const custosDiretos = document.getElementById('custosDiretos').value;
+            const margem = document.getElementById('margemLucro').value;
+            const desconto = document.getElementById('desconto').value;
+            
+            const conteudo = `
+PRICING SAAS - PROPOSTA COMERCIAL
+===========================================
+Data: ${formatarDataHoraBR()}
+
+DADOS DO PROJETO:
+-------------------------------------------
+Profissional: ${profissional.text}
+Horas estimadas: ${horas}h
+Custos diretos: R$ ${parseFloat(custosDiretos).toFixed(2).replace('.', ',')}
+
+CONFIGURAÇÕES:
+-------------------------------------------
+Margem de lucro: ${margem}%
+Desconto aplicado: ${desconto}%
+Markup: ${markup}
+
+RESULTADO:
+-------------------------------------------
+Preço de venda: ${preco}
+Preço com desconto: ${precoDesc}
+Lucro líquido: ${lucro}
+
+COMPOSIÇÃO DO PREÇO:
+-------------------------------------------
+Custos: ${document.getElementById('percentCustos').innerText}
+Impostos: ${document.getElementById('percentImpostos').innerText}
+Lucro: ${document.getElementById('percentLucro').innerText}
+
+===========================================
+Gerado por Pricing SaaS - Plataforma Profissional
+            `;
+            
+            const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `proposta_${new Date().getTime()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportarRelatorioCompleto() {
+            const metricas = {
+                capacidade: document.getElementById('capacidadeUtilizada').innerText,
+                ticket: document.getElementById('ticketMedio').innerText,
+                margem: document.getElementById('margemMedia').innerText,
+                projetos: document.getElementById('projetosMes').innerText
+            };
+            
+            const conteudo = `
+PRICING SAAS - RELATÓRIO EXECUTIVO
+===========================================
+Data: ${formatarDataHoraBR()}
+
+MÉTRICAS PRINCIPAIS:
+-------------------------------------------
+Capacidade Utilizada: ${metricas.capacidade}
+Ticket Médio: ${metricas.ticket}
+Margem Média: ${metricas.margem}
+Projetos no Mês: ${metricas.projetos}
+
+COMPOSIÇÃO MÉDIA DOS PREÇOS:
+-------------------------------------------
+Custos: ${document.getElementById('percentCustosDash').innerText}
+Impostos: ${document.getElementById('percentImpostosDash').innerText}
+Lucro: ${document.getElementById('percentLucroDash').innerText}
+
+ÚLTIMAS SIMULAÇÕES:
+-------------------------------------------
+            `;
+            
+            const tabela = document.getElementById('tabelaSimulacoes');
+            const linhas = tabela.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+            
+            for (let i = 0; i < Math.min(linhas.length, 10); i++) {
+                const cols = linhas[i].getElementsByTagName('td');
+                if (cols.length >= 4) {
+                    conteudo += `${cols[0].innerText} - ${cols[1].innerText} - ${cols[3].innerText}\n`;
+                }
+            }
+            
+            conteudo += `
+===========================================
+Gerado por Pricing SaaS - Plataforma Profissional
+            `;
+            
+            const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `relatorio_${new Date().getTime()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ========== INICIALIZAÇÃO ==========
+
+        window.onload = function() {
+            calcularPremissas();
+            calcularCustoFixoHora();
+            
+            // Carregar todos os dados
+            carregarConfiguracoes();
+            carregarCustosFixos();
+            carregarProfissionais();
+            carregarSimulacoes();
+            
+            atualizarDataHora();
+            atualizarDashboardReal();
+            
+            // Verificar conexão periodicamente
+            setInterval(verificarConexaoSheets, 30000);
+        };
+
+        // Fechar menu ao clicar fora no mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menuToggle');
+            
+            if (window.innerWidth <= 768 && 
+                sidebar.classList.contains('open') && 
+                !sidebar.contains(event.target) && 
+                !menuToggle.contains(event.target)) {
+                sidebar.classList.remove('open');
+                document.getElementById('mainContent').classList.add('expanded');
+            }
+        });
+    </script>
+</body>
+</html>
